@@ -11,7 +11,7 @@ jobs:
           node-version: 24
           cache: 'pnpm'
       - run: pnpm install
-      - run: pnpm --filter @prompt-optimizer/desktop build:ci
+      - run: pnpm --filter "@prompt-optimizer/desktop..." build:ci
       - uses: actions/upload-artifact@v4
         with:
           name: PromptOptimizer-Windows
