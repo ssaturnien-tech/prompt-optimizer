@@ -1227,7 +1227,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
 
       for await (const chunk of stream as any) {
         usage = normalizeChatCompletionUsage(chunk?.usage) ?? usage
-        const reasoningContent = chunk.choices?.[0]?.delta?.reasoning_content || ''
+        const reasoningContent = chunk.choices?.[0]?.delta?.reasoning_content || chunk.choices?.[0]?.delta?.reasoning || ''
         if (reasoningContent) {
           accumulatedReasoning += reasoningContent
           callbacks.onReasoningToken?.(reasoningContent)
@@ -1282,6 +1282,8 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
     // SiliconFlow 等提供商在 choice.message 中并列提供 reasoning_content 字段
     if ((choice.message as any).reasoning_content) {
       reasoning = (choice.message as any).reasoning_content
+    } else if ((choice.message as any).reasoning) { // Ajout pour Groq
+      reasoning = (choice.message as any).reasoning
     } else {
       // 检测并分离content中的think标签
       const processed = this.processThinkTags(content)
@@ -1339,7 +1341,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
           usage = normalizeChatCompletionUsage(chunk?.usage) ?? usage
 
           // 处理推理内容
-          const reasoningContent = chunk.choices?.[0]?.delta?.reasoning_content || ''
+          const reasoningContent = chunk.choices?.[0]?.delta?.reasoning_content || chunk.choices?.[0]?.delta?.reasoning || '' // Ajout pour Groq
           if (reasoningContent) {
             accumulatedReasoning += reasoningContent
           }
@@ -1439,7 +1441,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
     for await (const chunk of stream) {
       usage = normalizeChatCompletionUsage(chunk?.usage) ?? usage
       // 处理推理内容
-      const reasoningContent = chunk.choices?.[0]?.delta?.reasoning_content || ''
+      const reasoningContent = chunk.choices?.[0]?.delta?.reasoning_content || chunk.choices?.[0]?.delta?.reasoning || ''
       if (reasoningContent) {
         accumulatedReasoning += reasoningContent
       }
@@ -1510,7 +1512,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
       for await (const chunk of stream as any) {
         usage = normalizeChatCompletionUsage(chunk?.usage) ?? usage
         // 处理推理内容（SiliconFlow 等提供商在 delta 中提供 reasoning_content）
-        const reasoningContent = chunk.choices?.[0]?.delta?.reasoning_content || ''
+        const reasoningContent = chunk.choices?.[0]?.delta?.reasoning_content || chunk.choices?.[0]?.delta?.reasoning || ''
         if (reasoningContent) {
           accumulatedReasoning += reasoningContent
 
@@ -1611,7 +1613,7 @@ export class OpenAIAdapter extends AbstractTextProviderAdapter {
       for await (const chunk of stream as any) {
         usage = normalizeChatCompletionUsage(chunk?.usage) ?? usage
         // 处理推理内容
-        const reasoningContent = chunk.choices?.[0]?.delta?.reasoning_content || ''
+        const reasoningContent = chunk.choices?.[0]?.delta?.reasoning_content || chunk.choices?.[0]?.delta?.reasoning || ''
         if (reasoningContent) {
           accumulatedReasoning += reasoningContent
           if (callbacks.onReasoningToken) {
